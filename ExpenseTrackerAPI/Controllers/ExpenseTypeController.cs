@@ -52,7 +52,6 @@ namespace ExpenseTrackerAPI.Controllers
 
         /// <summary>
         /// Get One ExpenseType
-        /// </summary>
         /// <param name="id"> Id of the expensesType</param>
         /// <returns></returns>
         [HttpGet, Route("GetExpenseType")]

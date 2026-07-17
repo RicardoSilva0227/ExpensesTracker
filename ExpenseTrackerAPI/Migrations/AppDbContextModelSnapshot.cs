@@ -232,9 +232,17 @@ namespace ExpenseTrackerAPI.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WalletId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ExpenseTypeId");
+
+                    b.HasIndex("WalletId");
 
                     b.ToTable("Expenses");
                 });
@@ -341,7 +349,7 @@ namespace ExpenseTrackerAPI.Migrations
                     b.Property<int>("ExpenseId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("ExpenseTypeId")
+                    b.Property<int?>("ExpenseTypeId")
                         .HasColumnType("integer");
 
                     b.Property<int>("TypeId")
@@ -376,7 +384,15 @@ namespace ExpenseTrackerAPI.Migrations
                         .WithMany()
                         .HasForeignKey("ExpenseTypeId");
 
+                    b.HasOne("ExpenseTrackerAPI.Models.Wallet", "Wallet")
+                        .WithMany()
+                        .HasForeignKey("WalletId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("ExpenseType");
+
+                    b.Navigation("Wallet");
                 });
 
             modelBuilder.Entity("ExpenseTrackerAPI.Models.Wallet", b =>
@@ -392,7 +408,7 @@ namespace ExpenseTrackerAPI.Migrations
 
             modelBuilder.Entity("ExpenseTrackerAPI.Models.WalletEntries", b =>
                 {
-                    b.HasOne("ExpenseTrackerAPI.Models.Expense", "expense")
+                    b.HasOne("ExpenseTrackerAPI.Models.Expense", "Expense")
                         .WithMany()
                         .HasForeignKey("ExpenseId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -400,21 +416,19 @@ namespace ExpenseTrackerAPI.Migrations
 
                     b.HasOne("ExpenseTrackerAPI.Models.ExpenseType", "ExpenseType")
                         .WithMany()
-                        .HasForeignKey("ExpenseTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ExpenseTypeId");
 
-                    b.HasOne("ExpenseTrackerAPI.Models.Wallet", "wallet")
+                    b.HasOne("ExpenseTrackerAPI.Models.Wallet", "Wallet")
                         .WithMany()
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Expense");
+
                     b.Navigation("ExpenseType");
 
-                    b.Navigation("expense");
-
-                    b.Navigation("wallet");
+                    b.Navigation("Wallet");
                 });
 #pragma warning restore 612, 618
         }

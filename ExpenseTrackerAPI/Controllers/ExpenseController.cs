@@ -122,7 +122,7 @@ namespace ExpenseTrackerAPI.Controllers
                 }
 
                 // Add the new expense
-                await _expensesService.CreateAsync(expense);
+                await _expensesService.createExpenseAsync(expense);
                 await _expensesService.SaveAsync();
 
                 _response.result = expense;
