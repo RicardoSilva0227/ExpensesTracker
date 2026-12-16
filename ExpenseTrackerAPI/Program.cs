@@ -1,49 +1,57 @@
-using ExpenseTrackerAPI.Data;
+using System.Text.Json.Serialization;
+using ExpenseTrackerAPI.Common;
+using ExpenseTrackerAPI.Features.Transactions;
+using ExpenseTrackerAPI.Features.Wallets;
+using ExpenseTrackerAPI.Infrastructure;
 using ExpenseTrackerAPI.Services;
 using ExpenseTrackerAPI.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+const string AllowFrontend = "_allowFrontend";
 
+// The connection string comes from user-secrets in development (ConnectionStrings:DefaultConnection).
+// It is read when the DbContext is built so tests can override it.
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+    options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection")));
 
-// Add connection string from appsettings.json
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// Register DbContext with SQL Server
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+// Features
+builder.Services.AddScoped<TransactionHandlers>();
+builder.Services.AddScoped<WalletHandlers>();
 
-// Add services to the container.
-#region services
-builder.Services.AddControllers();
-builder.Services.AddScoped<IExpenseService, ExpenseService>();
-builder.Services.AddScoped<IExpenseTypeService, ExpenseTypeService>();
-builder.Services.AddScoped<IWalletService, WalletService>();
+// Not yet moved to features (phase 3)
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 builder.Services.AddScoped<IConfigService, ConfigService>();
-#endregion
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SupportNonNullableReferenceTypes();
+    o.NonNullableReferenceTypesAsRequired();
+});
 
-// needs this for angular requests
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(name: MyAllowSpecificOrigins,
-        policy =>
-        {
-            policy.WithOrigins("http://localhost:4200",
-                                "https://expense-tracker-of722pyyo-ricardosilvaa2002-8896s-projects.vercel.app/")
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
-        });
+    options.AddPolicy(AllowFrontend, policy => policy
+        .WithOrigins(
+            "http://localhost:4200",
+            "https://expense-tracker-of722pyyo-ricardosilvaa2002-8896s-projects.vercel.app")
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        .AllowCredentials());
 });
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
@@ -51,13 +59,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// needs to use it globally
-app.UseCors(MyAllowSpecificOrigins);
-
+app.UseCors(AllowFrontend);
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();
+
+/// <summary>Exposed for integration tests (WebApplicationFactory).</summary>
+public partial class Program;

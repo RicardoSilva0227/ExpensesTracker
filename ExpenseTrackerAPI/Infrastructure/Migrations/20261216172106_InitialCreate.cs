@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace ExpenseTrackerAPI.Migrations
+namespace ExpenseTrackerAPI.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -13,6 +14,22 @@ namespace ExpenseTrackerAPI.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Categories",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Icon = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    Color = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Kind = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Categories", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Currency",
                 columns: table => new
@@ -37,35 +54,21 @@ namespace ExpenseTrackerAPI.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ExpenseTypes",
+                name: "Wallets",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Code = table.Column<string>(type: "text", nullable: false),
-                    Description = table.Column<string>(type: "text", nullable: true),
-                    Icon = table.Column<string>(type: "text", nullable: true),
-                    DateOfCreation = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character(3)", fixedLength: true, maxLength: 3, nullable: false),
+                    OpeningBalance = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
+                    Balance = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ExpenseTypes", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Code = table.Column<string>(type: "text", nullable: false),
-                    Username = table.Column<string>(type: "text", nullable: false),
-                    Password = table.Column<string>(type: "text", nullable: false),
-                    DateOfCreation = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.Id);
+                    table.PrimaryKey("PK_Wallets", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -107,86 +110,56 @@ namespace ExpenseTrackerAPI.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Expenses",
+                name: "Transactions",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Code = table.Column<string>(type: "text", nullable: false),
-                    Tin = table.Column<int>(type: "integer", nullable: true),
-                    Title = table.Column<string>(type: "text", nullable: false),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    DateOfEmission = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    DateOfCreation = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ExpenseTypeId = table.Column<int>(type: "integer", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Expenses", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Expenses_ExpenseTypes_ExpenseTypeId",
-                        column: x => x.ExpenseTypeId,
-                        principalTable: "ExpenseTypes",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "wallet",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    UserId = table.Column<int>(type: "integer", nullable: false),
-                    Balance = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    Currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: true),
-                    LastUpdated = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_wallet", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_wallet_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "walletEntries",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    Date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Nif = table.Column<string>(type: "character(9)", fixedLength: true, maxLength: 9, nullable: true),
+                    Notes = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     WalletId = table.Column<int>(type: "integer", nullable: false),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    TypeId = table.Column<int>(type: "integer", nullable: false),
-                    Description = table.Column<string>(type: "text", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ExpenseId = table.Column<int>(type: "integer", nullable: false),
-                    ExpenseTypeId = table.Column<int>(type: "integer", nullable: false)
+                    CategoryId = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_walletEntries", x => x.Id);
+                    table.PrimaryKey("PK_Transactions", x => x.Id);
+                    table.CheckConstraint("CK_Transactions_Amount_Positive", "\"Amount\" > 0");
                     table.ForeignKey(
-                        name: "FK_walletEntries_ExpenseTypes_ExpenseTypeId",
-                        column: x => x.ExpenseTypeId,
-                        principalTable: "ExpenseTypes",
+                        name: "FK_Transactions_Categories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "Categories",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_walletEntries_Expenses_ExpenseId",
-                        column: x => x.ExpenseId,
-                        principalTable: "Expenses",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_walletEntries_wallet_WalletId",
+                        name: "FK_Transactions_Wallets_WalletId",
                         column: x => x.WalletId,
-                        principalTable: "wallet",
+                        principalTable: "Wallets",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.InsertData(
+                table: "Categories",
+                columns: new[] { "Id", "Color", "Icon", "Kind", "Name" },
+                values: new object[,]
+                {
+                    { 1, null, null, 1, "Groceries" },
+                    { 2, null, null, 1, "Rent" },
+                    { 3, null, null, 1, "Internet" },
+                    { 4, null, null, 1, "Water" },
+                    { 5, null, null, 1, "Energy" },
+                    { 6, null, null, 1, "Transport" },
+                    { 7, null, null, 1, "Health" },
+                    { 8, null, null, 1, "Restaurants" },
+                    { 9, null, null, 1, "Subscriptions" },
+                    { 10, null, null, 1, "Other" },
+                    { 11, null, null, 0, "Salary" },
+                    { 12, null, null, 0, "Other income" }
                 });
 
             migrationBuilder.InsertData(
@@ -194,10 +167,16 @@ namespace ExpenseTrackerAPI.Migrations
                 columns: new[] { "Id", "Acronym", "Country", "CultureCode", "DateOfCreation", "DecimalPlaces", "ExchangeRateToBase", "IsCrypto", "IsDefault", "LastUpdated", "Name", "Symbol" },
                 values: new object[,]
                 {
-                    { 1, "EUR", "European Union", "pt-PT", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 2, null, false, true, null, "Euro", "€" },
-                    { 2, "USD", "United States", "en-US", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 2, null, false, false, null, "US Dollar", "$" },
-                    { 3, "JPY", "Japan", "ja-JP", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0, null, false, false, null, "Japanese Yen", "¥" }
+                    { 1, "EUR", "European Union", "pt-PT", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 2, null, false, true, null, "Euro", "€" },
+                    { 2, "USD", "United States", "en-US", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 2, null, false, false, null, "US Dollar", "$" },
+                    { 3, "JPY", "Japan", "ja-JP", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, false, false, null, "Japanese Yen", "¥" }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Categories_Name",
+                table: "Categories",
+                column: "Name",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Configs_DefaultCurrencyId",
@@ -205,29 +184,19 @@ namespace ExpenseTrackerAPI.Migrations
                 column: "DefaultCurrencyId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Expenses_ExpenseTypeId",
-                table: "Expenses",
-                column: "ExpenseTypeId");
+                name: "IX_Transactions_CategoryId",
+                table: "Transactions",
+                column: "CategoryId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_wallet_UserId",
-                table: "wallet",
-                column: "UserId");
+                name: "IX_Transactions_Date",
+                table: "Transactions",
+                column: "Date");
 
             migrationBuilder.CreateIndex(
-                name: "IX_walletEntries_ExpenseId",
-                table: "walletEntries",
-                column: "ExpenseId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_walletEntries_ExpenseTypeId",
-                table: "walletEntries",
-                column: "ExpenseTypeId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_walletEntries_WalletId",
-                table: "walletEntries",
-                column: "WalletId");
+                name: "IX_Transactions_WalletId_Date",
+                table: "Transactions",
+                columns: new[] { "WalletId", "Date" });
         }
 
         /// <inheritdoc />
@@ -237,22 +206,16 @@ namespace ExpenseTrackerAPI.Migrations
                 name: "Configs");
 
             migrationBuilder.DropTable(
-                name: "walletEntries");
+                name: "Transactions");
 
             migrationBuilder.DropTable(
                 name: "Currency");
 
             migrationBuilder.DropTable(
-                name: "Expenses");
+                name: "Categories");
 
             migrationBuilder.DropTable(
-                name: "wallet");
-
-            migrationBuilder.DropTable(
-                name: "ExpenseTypes");
-
-            migrationBuilder.DropTable(
-                name: "Users");
+                name: "Wallets");
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using ExpenseTrackerAPI.Data;
+﻿using ExpenseTrackerAPI.Infrastructure;
 using ExpenseTrackerAPI.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
