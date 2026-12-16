@@ -54,7 +54,8 @@ public sealed class TransactionHandlers(AppDbContext db)
     public async Task<TransactionResponse> CreateAsync(TransactionRequest request, CancellationToken ct)
     {
         var wallet = await FindWalletAsync(request.WalletId, ct);
-        await EnsureCategoryExistsAsync(request.CategoryId, ct);
+        var category = await FindCategoryAsync(request.CategoryId, ct);
+        category.EnsureAllows(request.Type!.Value);
 
         var transaction = new Transaction(
             request.Title, request.Amount!.Value, request.Type!.Value, request.Date!.Value,
@@ -76,8 +77,8 @@ public sealed class TransactionHandlers(AppDbContext db)
 
         var oldWallet = await FindWalletAsync(transaction.WalletId, ct);
         var newWallet = request.WalletId == oldWallet.Id ? oldWallet : await FindWalletAsync(request.WalletId, ct);
-        if (request.CategoryId != transaction.CategoryId)
-            await EnsureCategoryExistsAsync(request.CategoryId, ct);
+        var category = await FindCategoryAsync(request.CategoryId, ct);
+        category.EnsureAllows(request.Type!.Value);
 
         // Take the old values off the old wallet, change the transaction, then put the new values on.
         oldWallet.Revert(transaction);
@@ -105,11 +106,9 @@ public sealed class TransactionHandlers(AppDbContext db)
         await db.Wallets.FirstOrDefaultAsync(w => w.Id == walletId, ct)
         ?? throw NotFoundException.For("Wallet", walletId);
 
-    private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken ct)
-    {
-        if (!await db.Categories.AnyAsync(c => c.Id == categoryId, ct))
-            throw NotFoundException.For("Category", categoryId);
-    }
+    private async Task<Category> FindCategoryAsync(int categoryId, CancellationToken ct) =>
+        await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == categoryId, ct)
+        ?? throw NotFoundException.For("Category", categoryId);
 
     /// <summary>Same wallet, title, amount and day counts as a duplicate.</summary>
     private async Task EnsureNotDuplicateAsync(Transaction candidate, int? excludeId, CancellationToken ct)

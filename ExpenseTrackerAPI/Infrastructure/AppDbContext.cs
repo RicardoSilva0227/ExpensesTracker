@@ -1,5 +1,4 @@
 using ExpenseTrackerAPI.Domain;
-using ExpenseTrackerAPI.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTrackerAPI.Infrastructure;
@@ -9,8 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Wallet> Wallets => Set<Wallet>();
     public DbSet<Category> Categories => Set<Category>();
-    public DbSet<Configs> Configs => Set<Configs>();
-    public DbSet<Currency> Currency => Set<Currency>();
+    public DbSet<Currency> Currencies => Set<Currency>();
+    public DbSet<Settings> Settings => Set<Settings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

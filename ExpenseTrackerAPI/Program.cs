@@ -1,10 +1,9 @@
 using System.Text.Json.Serialization;
 using ExpenseTrackerAPI.Common;
+using ExpenseTrackerAPI.Features.Categories;
 using ExpenseTrackerAPI.Features.Transactions;
 using ExpenseTrackerAPI.Features.Wallets;
 using ExpenseTrackerAPI.Infrastructure;
-using ExpenseTrackerAPI.Services;
-using ExpenseTrackerAPI.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,10 +24,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 // Features
 builder.Services.AddScoped<TransactionHandlers>();
 builder.Services.AddScoped<WalletHandlers>();
-
-// Not yet moved to features (phase 3)
-builder.Services.AddScoped<ICurrencyService, CurrencyService>();
-builder.Services.AddScoped<IConfigService, ConfigService>();
+builder.Services.AddScoped<CategoryHandlers>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>

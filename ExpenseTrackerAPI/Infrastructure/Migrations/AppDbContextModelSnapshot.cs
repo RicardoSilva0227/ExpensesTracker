@@ -128,6 +128,174 @@ namespace ExpenseTrackerAPI.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ExpenseTrackerAPI.Domain.Currency", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Acronym")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Country")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CultureCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("DateOfCreation")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DecimalPlaces")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("ExchangeRateToBase")
+                        .HasColumnType("numeric");
+
+                    b.Property<bool>("IsCrypto")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastUpdated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Acronym")
+                        .IsUnique();
+
+                    b.ToTable("Currency", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Acronym = "EUR",
+                            Country = "European Union",
+                            CultureCode = "pt-PT",
+                            DateOfCreation = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DecimalPlaces = 2,
+                            IsCrypto = false,
+                            IsDefault = true,
+                            Name = "Euro",
+                            Symbol = "€"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Acronym = "USD",
+                            Country = "United States",
+                            CultureCode = "en-US",
+                            DateOfCreation = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DecimalPlaces = 2,
+                            IsCrypto = false,
+                            IsDefault = false,
+                            Name = "US Dollar",
+                            Symbol = "$"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Acronym = "JPY",
+                            Country = "Japan",
+                            CultureCode = "ja-JP",
+                            DateOfCreation = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DecimalPlaces = 0,
+                            IsCrypto = false,
+                            IsDefault = false,
+                            Name = "Japanese Yen",
+                            Symbol = "¥"
+                        });
+                });
+
+            modelBuilder.Entity("ExpenseTrackerAPI.Domain.Settings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DateFormat")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("DefaultCurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
+                    b.Property<int>("DefaultPageSize")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FolderAddress")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("FtpPort")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FtpServer")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("FtpUsername")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int?>("SmtpPort")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SmtpServer")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("SmtpUsername")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Timezone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("UseFolder")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UseFtp")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UseSmtp")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Settings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Settings_Singleton", "\"Id\" = 1");
+                        });
+                });
+
             modelBuilder.Entity("ExpenseTrackerAPI.Domain.Transaction", b =>
                 {
                     b.Property<int>("Id")
@@ -224,185 +392,6 @@ namespace ExpenseTrackerAPI.Infrastructure.Migrations
                     b.ToTable("Wallets", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseTrackerAPI.Models.Configs", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("DateFormat")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
-                    b.Property<DateTime>("DateOfCreation")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("DefaultCurrencyId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("DefaultExportSetting")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("DefaultPaginationSize")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("EnableDiscounts")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("EnableMultiCurrency")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("FolderAddress")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<string>("FtpPassword")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<int?>("FtpPort")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("FtpServer")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("FtpUsername")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<DateTime?>("LastUpdated")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("SmtpPassword")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<int?>("SmtpPort")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("SmtpServer")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("SmtpUsername")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("Timezone")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<bool>("UseFolder")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("UseFtp")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("UseSmtp")
-                        .HasColumnType("boolean");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DefaultCurrencyId");
-
-                    b.ToTable("Configs");
-                });
-
-            modelBuilder.Entity("ExpenseTrackerAPI.Models.Currency", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Acronym")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Country")
-                        .HasColumnType("text");
-
-                    b.Property<string>("CultureCode")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("DateOfCreation")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("DecimalPlaces")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal?>("ExchangeRateToBase")
-                        .HasColumnType("numeric");
-
-                    b.Property<bool>("IsCrypto")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("LastUpdated")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Symbol")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Currency");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Acronym = "EUR",
-                            Country = "European Union",
-                            CultureCode = "pt-PT",
-                            DateOfCreation = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DecimalPlaces = 2,
-                            IsCrypto = false,
-                            IsDefault = true,
-                            Name = "Euro",
-                            Symbol = "€"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Acronym = "USD",
-                            Country = "United States",
-                            CultureCode = "en-US",
-                            DateOfCreation = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DecimalPlaces = 2,
-                            IsCrypto = false,
-                            IsDefault = false,
-                            Name = "US Dollar",
-                            Symbol = "$"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Acronym = "JPY",
-                            Country = "Japan",
-                            CultureCode = "ja-JP",
-                            DateOfCreation = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DecimalPlaces = 0,
-                            IsCrypto = false,
-                            IsDefault = false,
-                            Name = "Japanese Yen",
-                            Symbol = "¥"
-                        });
-                });
-
             modelBuilder.Entity("ExpenseTrackerAPI.Domain.Transaction", b =>
                 {
                     b.HasOne("ExpenseTrackerAPI.Domain.Category", null)
@@ -416,15 +405,6 @@ namespace ExpenseTrackerAPI.Infrastructure.Migrations
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("ExpenseTrackerAPI.Models.Configs", b =>
-                {
-                    b.HasOne("ExpenseTrackerAPI.Models.Currency", "DefaultCurrency")
-                        .WithMany()
-                        .HasForeignKey("DefaultCurrencyId");
-
-                    b.Navigation("DefaultCurrency");
                 });
 #pragma warning restore 612, 618
         }

@@ -11,10 +11,10 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.ToTable("Categories");
         builder.HasKey(c => c.Id);
 
-        builder.Property(c => c.Name).HasMaxLength(100).IsRequired();
+        builder.Property(c => c.Name).HasMaxLength(Category.NameMaxLength).IsRequired();
         builder.HasIndex(c => c.Name).IsUnique();
-        builder.Property(c => c.Icon).HasMaxLength(50);
-        builder.Property(c => c.Color).HasMaxLength(20);
+        builder.Property(c => c.Icon).HasMaxLength(Category.IconMaxLength);
+        builder.Property(c => c.Color).HasMaxLength(Category.ColorMaxLength);
         builder.Property(c => c.Kind).HasConversion<int>();
 
         builder.HasData(

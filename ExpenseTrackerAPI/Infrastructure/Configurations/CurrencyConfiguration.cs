@@ -1,4 +1,4 @@
-using ExpenseTrackerAPI.Models;
+using ExpenseTrackerAPI.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,6 +10,15 @@ public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
 
     public void Configure(EntityTypeBuilder<Currency> builder)
     {
+        // Keeps the table name from the first schema.
+        builder.ToTable("Currency");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Name).HasMaxLength(100);
+        builder.Property(c => c.Acronym).HasMaxLength(3);
+        builder.HasIndex(c => c.Acronym).IsUnique();
+        builder.Property(c => c.Symbol).HasMaxLength(10);
+        builder.Property(c => c.CultureCode).HasMaxLength(20);
+
         builder.HasData(
             new Currency
             {
