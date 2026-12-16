@@ -368,3 +368,6 @@ ExpenseTrackerAPI/Properties/ServiceDependencies/ExpenseTrackerWebApp - Web Depl
 
 # Angular build output
 frontend/dist/
+
+# Test project is kept locally only
+ExpenseTracker.Tests/
