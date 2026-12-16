@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { ApiService } from '../../services/api.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-import-file-modal',
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule  } from '@angular/forms';
 
 import { ApiService } from '../../../services/api.service';
@@ -10,6 +10,7 @@ import {MatSelectModule} from '@angular/material/select';
   selector: 'app-expense-type-add-or-edit',
   imports: [ReactiveFormsModule, MatSelectModule],
   templateUrl: './expense-type-add-or-edit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './expense-type-add-or-edit.component.css'
 })
 export class ExpenseTypeAddOrEditComponent {

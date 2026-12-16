@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../../services/api.service';
 import { CommonModule } from '@angular/common';
@@ -11,6 +11,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-expense-list',
   imports: [MatTableModule, CommonModule],
   templateUrl: './expense-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './expense-list.component.css'
 })
 export class ExpenseListComponent implements OnInit {

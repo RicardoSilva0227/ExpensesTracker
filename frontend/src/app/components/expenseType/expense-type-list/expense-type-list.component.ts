@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../../services/api.service';
 import { CommonModule } from '@angular/common';
@@ -10,6 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-expense-type-list',
   imports: [MatTableModule, CommonModule],
   templateUrl: './expense-type-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './expense-type-list.component.css'
 })
 export class ExpenseTypeListComponent {

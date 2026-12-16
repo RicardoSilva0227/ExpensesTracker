@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { CurrencyModalComponent } from './Currencies/currency-modal.component';
@@ -14,6 +14,7 @@ import { TIMEZONES, DATE_FORMATS, PAGINATION_SIZES, EXPORT_FORMATS } from '../..
   selector: 'app-configs',
   imports: [CommonModule, ReactiveFormsModule, MatSelectModule, MatSlideToggleModule, CurrencyModalComponent],
   templateUrl: './configs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './configs.component.css'
 })
 export class ConfigsComponent implements OnInit {
