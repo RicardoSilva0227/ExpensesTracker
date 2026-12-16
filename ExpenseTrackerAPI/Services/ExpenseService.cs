@@ -14,9 +14,9 @@ namespace ExpenseTrackerAPI.Services
             _appDbContext = appDbContext;
         }
 
-        public async Task<Expense?> createExpenseAsync(Expense expense)
+        public async Task<Expense?> CreateExpenseAsync(Expense entity)
         {
-            var existingExpense = await CheckExpenseDuplicate(expense);
+            var existingExpense = await CheckExpenseDuplicate(entity);
             var wallet = await _appDbContext.wallet.FirstOrDefaultAsync();
 
             if (wallet == null)
@@ -25,27 +25,16 @@ namespace ExpenseTrackerAPI.Services
             if (existingExpense != null)
                 return null;
 
-            _appDbContext.Expenses.Add(expense);
+            _appDbContext.Expenses.Add(entity);
 
-             wallet.Balance += expense.TransactionType == TransactionType.Income
-                ? expense.Amount
-                : -expense.Amount;
+             wallet.Balance += entity.TransactionType == TransactionType.Income
+                ? entity.Amount
+                : -entity.Amount;
             wallet.LastUpdated = DateTime.UtcNow;
 
             await _appDbContext.SaveChangesAsync();
-            return expense;
+            return entity;
         }
-        // need to alter this later for a less mistake prone version
-        public async Task<Expense?> CheckExpenseDuplicate(Expense entity)
-        {
-            return await _appDbContext.Set<Expense>().FirstOrDefaultAsync(e => 
-                e.Title == entity.Title &&
-                e.Amount == entity.Amount &&
-                e.DateOfEmission.HasValue && 
-                entity.DateOfEmission.HasValue &&
-                e.DateOfEmission.Value.Date == entity.DateOfEmission.Value.Date);
-        }   
-
 
         public async Task<Expense?> UpdateAsync(int id, Expense entity)
         {
@@ -68,7 +57,6 @@ namespace ExpenseTrackerAPI.Services
             existingExpense.DateOfEmission = entity.DateOfEmission?.ToUniversalTime();
             existingExpense.ExpenseTypeId = entity.ExpenseTypeId;
             existingExpense.Tin = entity.Tin;
-            existingExpense.WalletId = entity.WalletId;
 
             await _appDbContext.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -99,14 +87,14 @@ namespace ExpenseTrackerAPI.Services
             return expense;
         }
 
-        public async Task<Expense?> CheckExpenseDuplicate(Expense expense)
+        public async Task<Expense?> CheckExpenseDuplicate(Expense entity)
         {
             return await _appDbContext.Set<Expense>().FirstOrDefaultAsync(e => 
-                e.Title == expense.Title &&
-                e.Amount == expense.Amount &&
+                e.Title == entity.Title &&
+                e.Amount == entity.Amount &&
                 e.DateOfEmission.HasValue && 
-                expense.DateOfEmission.HasValue &&
-                e.DateOfEmission.Value.Date == expense.DateOfEmission.Value.Date);
+                entity.DateOfEmission.HasValue &&
+                e.DateOfEmission.Value.Date == entity.DateOfEmission.Value.Date);
         }
 
     }

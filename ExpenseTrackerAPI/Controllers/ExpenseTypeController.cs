@@ -11,7 +11,7 @@ namespace ExpenseTrackerAPI.Controllers
     public class ExpenseTypeController : Controller
     {
         private readonly IExpenseTypeService _expensesTypeService;
-        protected APIResponse _response;
+        protected ApiResponse _response;
 
         public ExpenseTypeController(IExpenseTypeService expenseTypeService)
         {
@@ -29,7 +29,7 @@ namespace ExpenseTrackerAPI.Controllers
         [HttpGet, Route("GetAllExpenseTypes")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<APIResponse>> GetExpenseTypes(int pageSize = 0, int pageNumber = 1)
+        public async Task<ActionResult<ApiResponse>> GetExpenseTypes(int pageSize = 0, int pageNumber = 1)
         {
             try
             {
@@ -59,7 +59,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> GetExpenseType(int id)
+        public async Task<ActionResult<ApiResponse>> GetExpenseType(int id)
         {
             try
             {
@@ -98,7 +98,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> CreateExpenseType([FromBody] ExpenseType model)
+        public async Task<ActionResult<ApiResponse>> CreateExpenseType([FromBody] ExpenseType model)
         {
             try
             {
@@ -140,7 +140,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         //[Authorize(Roles = "admin")]
-        public async Task<ActionResult<APIResponse>> DeleteExpenseType(int id)
+        public async Task<ActionResult<ApiResponse>> DeleteExpenseType(int id)
         {
             try
             {
@@ -176,7 +176,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         //[Authorize(Roles = "admin")]
-        public async Task<ActionResult<APIResponse>> UpdateExpenseType(int id, [FromBody] ExpenseType expensesType)
+        public async Task<ActionResult<ApiResponse>> UpdateExpenseType(int id, [FromBody] ExpenseType expensesType)
         {
             try
             {

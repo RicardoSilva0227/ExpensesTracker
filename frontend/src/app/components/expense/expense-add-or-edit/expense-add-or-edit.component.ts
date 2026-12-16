@@ -27,10 +27,10 @@ export class ExpenseAddOrEditComponent implements OnInit {
   }
 
   constructor(
-    private fb: FormBuilder,
-    private apiService: ApiService,
-    private router: Router,
-    private snackBar: MatSnackBar) {      
+    private readonly fb: FormBuilder,
+    private readonly apiService: ApiService,
+    private readonly router: Router,
+    private readonly snackBar: MatSnackBar) {      
     }
 
   ngOnInit() {
@@ -51,7 +51,8 @@ export class ExpenseAddOrEditComponent implements OnInit {
               Amount: [response.result.amount, [Validators.required, Validators.min(1)]],
               Tin: [response.result.tin, [Validators.minLength(9), Validators.maxLength(9)]],
               DateOfEmission: [this.formatDateForInput(response.result.dateOfEmission), [Validators.required]],
-              ExpenseTypeId: [response.result.expenseTypeId, Validators.required]
+              ExpenseTypeId: [response.result.expenseTypeId, Validators.required],
+              walletId: 3
             });
             
           }
@@ -71,6 +72,7 @@ export class ExpenseAddOrEditComponent implements OnInit {
         Tin: ['', [Validators.minLength(9), Validators.maxLength(9)]],
         DateOfEmission: ['', [Validators.required]],
         ExpenseTypeId: ['', Validators.required],
+        walletId: 3
       });
     }
 
@@ -100,7 +102,7 @@ export class ExpenseAddOrEditComponent implements OnInit {
   }
 
   goBack(){
-    this.router.navigate(['Expense/List']);
+    void this.router.navigate(['Expense/List']);
   }
 
   onSubmit() {

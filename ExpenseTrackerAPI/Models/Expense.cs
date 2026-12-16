@@ -42,13 +42,7 @@ namespace ExpenseTrackerAPI.Models
         /// date of when the expense was created on the database
         /// </summary>
         public DateTime DateOfCreation { get; set; } = DateTime.UtcNow;
-
-
-        /// <summary>
-        /// Id of the wallet where the expense is stored. It is a foreign key with Wallets
-        /// </summary>
-        public int WalletId { get; set; }
-        
+    
         /// <summary>
         /// Type of expense (foreign Key with ExpenseType)
         /// </summary>
@@ -62,7 +56,7 @@ namespace ExpenseTrackerAPI.Models
         /// </summary>
         [ForeignKey("Wallet")]
         public int WalletId { get; set; }
-        public required Wallet Wallet { get; set; }
+        public Wallet? Wallet { get; set; }
 
     }
 

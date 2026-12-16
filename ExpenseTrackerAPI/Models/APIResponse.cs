@@ -2,9 +2,9 @@
 
 namespace ExpenseTrackerAPI.Models
 {
-    public class APIResponse
+    public class ApiResponse
     {
-        public APIResponse()
+        public ApiResponse()
         {
             ErrorMessages = new List<string>();
         }

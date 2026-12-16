@@ -11,7 +11,7 @@ namespace ExpenseTrackerAPI.Controllers
     public class CurrencyController : Controller
     {
         private readonly ICurrencyService _currencyService;
-        protected APIResponse _response;
+        protected ApiResponse _response;
 
         public CurrencyController(ICurrencyService currencyService)
         {
@@ -29,7 +29,7 @@ namespace ExpenseTrackerAPI.Controllers
         [HttpGet, Route("GetAllCurrencies")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<APIResponse>> GetCurrencies(int pageSize = 0, int pageNumber = 1)
+        public async Task<ActionResult<ApiResponse>> GetCurrencies(int pageSize = 0, int pageNumber = 1)
         {
             try
             {
@@ -60,7 +60,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> GetCurrency(int id)
+        public async Task<ActionResult<ApiResponse>> GetCurrency(int id)
         {
             try
             {
@@ -96,7 +96,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> CreateCurrency([FromBody] Currency currency)
+        public async Task<ActionResult<ApiResponse>> CreateCurrency([FromBody] Currency currency)
         {
             try
             {
@@ -139,7 +139,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         //[Authorize(Roles = "admin")]
-        public async Task<ActionResult<APIResponse>> DeleteCurrency(int id)
+        public async Task<ActionResult<ApiResponse>> DeleteCurrency(int id)
         {
             try
             {
@@ -175,7 +175,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         //[Authorize(Roles = "admin")]
-        public async Task<ActionResult<APIResponse>> UpdateCurrency(int id, [FromBody] Currency currency)
+        public async Task<ActionResult<ApiResponse>> UpdateCurrency(int id, [FromBody] Currency currency)
         {
             try
             {

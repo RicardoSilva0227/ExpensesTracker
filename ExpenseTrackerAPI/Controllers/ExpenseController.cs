@@ -11,7 +11,7 @@ namespace ExpenseTrackerAPI.Controllers
     public class ExpenseController : Controller
     {
         private readonly IExpenseService _expensesService;
-        protected APIResponse _response;
+        protected ApiResponse _response;
 
         public ExpenseController(IExpenseService expensesService, IConfigService configService)
         {
@@ -29,7 +29,7 @@ namespace ExpenseTrackerAPI.Controllers
         [HttpGet, Route("GetAllExpenses")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<APIResponse>> GetExpenses(int pageSize = 0, int pageNumber = 1)
+        public async Task<ActionResult<ApiResponse>> GetExpenses(int pageSize = 0, int pageNumber = 1)
         {
             try
             {
@@ -60,7 +60,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> GetExpense(int id)
+        public async Task<ActionResult<ApiResponse>> GetExpense(int id)
         {
             try
             {
@@ -98,7 +98,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> CreateExpense([FromBody] Expense expense)
+        public async Task<ActionResult<ApiResponse>> CreateExpense([FromBody] Expense expense)
         {
             try
             {
@@ -109,8 +109,8 @@ namespace ExpenseTrackerAPI.Controllers
                 }
 
                 expense.Code = Guid.NewGuid().ToString(); // brainstorm how to make a code.
-                expense.WalletId = 3; // Wallets still not working.
                 expense.DateOfEmission = expense.DateOfEmission?.ToUniversalTime();
+                expense.WalletId = 3; // Set the wallet ID to 3 for now, but this should be dynamic in the future.
 
                 var existingExpense = await _expensesService.CheckExpenseDuplicate(expense);
 
@@ -122,7 +122,7 @@ namespace ExpenseTrackerAPI.Controllers
                 }
 
                 // Add the new expense
-                await _expensesService.createExpenseAsync(expense);
+                await _expensesService.CreateExpenseAsync(expense);
                 await _expensesService.SaveAsync();
 
                 _response.result = expense;
@@ -145,7 +145,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         //[Authorize(Roles = "admin")]
-        public async Task<ActionResult<APIResponse>> DeleteExpense(int id)
+        public async Task<ActionResult<ApiResponse>> DeleteExpense(int id)
         {
             try
             {
@@ -181,7 +181,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         //[Authorize(Roles = "admin")]
-        public async Task<ActionResult<APIResponse>> UpdateExpense(int id, [FromBody] Expense expense)
+        public async Task<ActionResult<ApiResponse>> UpdateExpense(int id, [FromBody] Expense expense)
         {
             try
             {
@@ -222,7 +222,7 @@ namespace ExpenseTrackerAPI.Controllers
 
         #region Imports and Exports
         // [HttpPost("ExportToFtp")]
-        // public async Task<ActionResult<APIResponse>> ExportToFtp(IFormFile file)
+        // public async Task<ActionResult<ApiResponse>> ExportToFtp(IFormFile file)
         // {
         //     try
         //     {

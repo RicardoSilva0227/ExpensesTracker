@@ -10,7 +10,7 @@ namespace ConfigTrackerAPI.Controllers
     public class ConfigsController : Controller
     {
         private readonly IConfigService _configService;
-        protected APIResponse _response;
+        protected ApiResponse _response;
 
         public ConfigsController(IConfigService configService)
         {
@@ -28,7 +28,7 @@ namespace ConfigTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<APIResponse>> GetConfig()
+        public async Task<ActionResult<ApiResponse>> GetConfig()
         {
             try
             {
@@ -66,7 +66,7 @@ namespace ConfigTrackerAPI.Controllers
         [HttpPut, Route("UpdateConfig")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<APIResponse>> UpdateConfig([FromBody] Configs config)
+        public async Task<ActionResult<ApiResponse>> UpdateConfig([FromBody] Configs config)
         {
             try
             {

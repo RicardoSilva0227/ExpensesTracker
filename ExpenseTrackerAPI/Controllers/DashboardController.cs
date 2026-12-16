@@ -9,7 +9,7 @@ namespace ExpenseTrackerAPI.Controllers
     [ApiController]
     public class DashboardController : Controller
     {
-        protected APIResponse _response;
+        protected ApiResponse _response;
         private readonly IWalletService _walletService;
 
         public DashboardController(IWalletService walletService)
@@ -26,7 +26,7 @@ namespace ExpenseTrackerAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         
-        public async Task<ActionResult<APIResponse>> getWalletSummary(int id)
+        public async Task<ActionResult<ApiResponse>> getWalletSummary(int id)
         {
             try
             {
