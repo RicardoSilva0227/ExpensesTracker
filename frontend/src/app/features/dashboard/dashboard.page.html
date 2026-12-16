@@ -1,0 +1,127 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">{{ from() | date: 'mediumDate' }} – {{ to() | date: 'mediumDate' }}</p>
+  </div>
+
+  <div class="range">
+    <div class="presets">
+      @for (p of presets; track p.key) {
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class.btn-primary]="activePreset() === p.key"
+          [class.btn-secondary]="activePreset() !== p.key"
+          (click)="applyPreset(p.key)">
+          {{ p.label }}
+        </button>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="from">From</label>
+      <input id="from" type="date" #fromInput [value]="from()" [max]="to()" (change)="setFrom(fromInput.value)" />
+    </div>
+
+    <div class="form-group">
+      <label for="to">To</label>
+      <input id="to" type="date" #toInput [value]="to()" [min]="from()" (change)="setTo(toInput.value)" />
+    </div>
+  </div>
+</div>
+
+@if (summary(); as s) {
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-label">Current balance</span>
+      <span class="stat-value">{{ balance() | currency: currency() }}</span>
+      <span class="stat-sub">
+        @if (s.wallets.length === 0) {
+          No wallets yet. <a routerLink="/wallets/new">Create one</a>
+        } @else {
+          <span class="wallet-list">
+            @for (w of s.wallets; track w.id) {
+              <span>{{ w.name }}: {{ w.balance | currency: w.currencyCode }}</span>
+            }
+          </span>
+          @if (mixedCurrencies()) {
+            <span>Total adds up different currencies.</span>
+          }
+        }
+      </span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Income</span>
+      <span class="stat-value income">{{ s.totalIncome | currency: currency() }}</span>
+      <span class="stat-sub">In this range</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Expenses</span>
+      <span class="stat-value expense">{{ s.totalExpense | currency: currency() }}</span>
+      <span class="stat-sub">In this range</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Net</span>
+      <span class="stat-value" [class.income]="s.net > 0" [class.expense]="s.net < 0">{{ s.net | currency: currency() }}</span>
+      <span class="stat-sub">Income minus expenses</span>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="card">
+      <div class="card-title">Spending by category</div>
+      @if (s.expensesByCategory.length === 0) {
+        <p class="empty">No expenses in this date range.</p>
+      } @else {
+        <div class="bars">
+          @for (c of s.expensesByCategory; track c.id) {
+            <div class="bar-row">
+              <span>{{ c.name }}</span>
+              <div class="bar-track">
+                <div class="bar-fill" [style.width]="barWidth(c.total)" [style.background]="c.color ?? null"></div>
+              </div>
+              <span class="amount">{{ c.total | currency: currency() }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-title">Latest transactions</div>
+      @if (s.latestTransactions.length === 0) {
+        <p class="empty">No transactions in this date range.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th class="amount">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of s.latestTransactions; track t.id) {
+                <tr>
+                  <td class="nowrap">{{ t.date | date: 'mediumDate' : 'UTC' }}</td>
+                  <td>{{ t.title }}</td>
+                  <td><span class="badge badge-purple">{{ categories.byId().get(t.categoryId)?.name ?? '—' }}</span></td>
+                  <td class="amount nowrap" [class.income]="t.type === 'Income'" [class.expense]="t.type === 'Expense'">
+                    {{ t.type === 'Income' ? '+' : '−' }}{{ t.amount | currency: currency() }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <p class="empty">{{ loading() ? 'Loading…' : 'Could not load the dashboard.' }}</p>
+}

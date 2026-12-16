@@ -1,0 +1,99 @@
+<div class="page-header">
+  <div>
+    <div class="page-title">Transactions</div>
+    <div class="page-subtitle">{{ store.total() }} in total</div>
+  </div>
+  <a class="btn btn-primary" routerLink="new">+ Add</a>
+</div>
+
+<div class="card">
+  <div class="filters">
+    <div class="form-group">
+      <label for="from">From</label>
+      <input id="from" type="date" [value]="store.filters().from" (change)="onDate('from', $event)" />
+    </div>
+    <div class="form-group">
+      <label for="to">To</label>
+      <input id="to" type="date" [value]="store.filters().to" (change)="onDate('to', $event)" />
+    </div>
+    <div class="form-group">
+      <label for="wallet">Wallet</label>
+      <select id="wallet" (change)="onId('walletId', $event)">
+        <option value="" [selected]="store.filters().walletId === null">All</option>
+        @for (w of wallets.wallets(); track w.id) {
+          <option [value]="w.id" [selected]="store.filters().walletId === w.id">{{ w.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" (change)="onId('categoryId', $event)">
+        <option value="" [selected]="store.filters().categoryId === null">All</option>
+        @for (c of categories.categories(); track c.id) {
+          <option [value]="c.id" [selected]="store.filters().categoryId === c.id">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="type">Type</label>
+      <select id="type" (change)="onType($event)">
+        <option value="" [selected]="store.filters().type === null">All</option>
+        <option value="Expense" [selected]="store.filters().type === 'Expense'">Expense</option>
+        <option value="Income" [selected]="store.filters().type === 'Income'">Income</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="store.resetFilters()">Clear</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Wallet</th>
+          <th>Type</th>
+          <th class="amount">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of store.items(); track t.id) {
+          <tr>
+            <td class="nowrap">{{ t.date | date: 'yyyy-MM-dd' : 'UTC' }}</td>
+            <td>{{ t.title }}</td>
+            <td>{{ categories.byId().get(t.categoryId)?.name ?? '—' }}</td>
+            <td>{{ wallets.byId().get(t.walletId)?.name ?? '—' }}</td>
+            <td>
+              <span class="badge" [class.badge-success]="t.type === 'Income'" [class.badge-danger]="t.type === 'Expense'">
+                {{ t.type === 'Income' ? 'income' : 'expense' }}
+              </span>
+            </td>
+            <td class="amount nowrap" [class.income]="t.type === 'Income'" [class.expense]="t.type === 'Expense'">
+              {{ t.type === 'Income' ? '+' : '−' }}{{ t.amount | currency: currency(t) : 'symbol' : '1.2-2' }}
+            </td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-secondary btn-sm" [routerLink]="[t.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn-danger btn-sm" (click)="remove(t)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">{{ store.loading() ? 'Loading…' : 'No transactions found.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button class="btn btn-secondary btn-sm" (click)="store.goToPage(store.page() - 1)" [disabled]="store.page() <= 1">Previous</button>
+    <span class="pagination-info">Page {{ store.page() }} of {{ store.totalPages() }}</span>
+    <button class="btn btn-secondary btn-sm" (click)="store.goToPage(store.page() + 1)" [disabled]="store.page() >= store.totalPages()">Next</button>
+  </div>
+</div>

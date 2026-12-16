@@ -1,0 +1,51 @@
+// Angular Material 3 theme, matched to the palette in styles.css
+// (dark surfaces built around #252a34, teal accent #08d9d6, pink-red #ff2e63).
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$cyan-palette,
+      tertiary: mat.$rose-palette,
+    ),
+    typography: (
+      plain-family: 'Inter, sans-serif',
+      brand-family: 'Inter, sans-serif',
+    ),
+    density: 0,
+  ));
+
+  // Pin the system colours to the app's own tokens so Material components blend in.
+  @include mat.theme-overrides((
+    primary: #08d9d6,
+    on-primary: #10161c,
+    primary-container: #0e3f47,
+    on-primary-container: #5cf0ee,
+    error: #ff2e63,
+    surface: #1e222b,
+    on-surface: #eaeaea,
+    on-surface-variant: #aeb3bd,
+    surface-container-lowest: #171a21,
+    surface-container-low: #1b1f27,
+    surface-container: #252a34,
+    surface-container-high: #2b313c,
+    surface-container-highest: #313846,
+    inverse-surface: #313846,
+    inverse-on-surface: #eaeaea,
+    inverse-primary: #5cf0ee,
+    outline: #343b49,
+    outline-variant: #343b49,
+  ));
+}
+
+// Snackbar: dark card with a teal action, like the rest of the app.
+.mat-mdc-snack-bar-container {
+  @include mat.snack-bar-overrides((
+    container-color: #313846,
+    supporting-text-color: #eaeaea,
+    button-color: #08d9d6,
+  ));
+}

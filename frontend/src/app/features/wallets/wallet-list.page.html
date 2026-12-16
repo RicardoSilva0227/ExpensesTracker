@@ -1,0 +1,50 @@
+<div class="page-header">
+  <div>
+    <div class="page-title">Wallets</div>
+    <div class="page-subtitle">
+      @for (t of totals(); track t.currencyCode; let last = $last) {
+        {{ t.balance | currency: t.currencyCode : 'symbol' : '1.2-2' }}{{ last ? '' : ' · ' }}
+      } @empty {
+        No wallets yet
+      }
+    </div>
+  </div>
+  <a class="btn btn-primary" routerLink="new">+ Add</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Currency</th>
+          <th class="amount">Opening balance</th>
+          <th class="amount">Balance</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (w of store.wallets(); track w.id) {
+          <tr>
+            <td>{{ w.name }}</td>
+            <td>{{ w.currencyCode }}</td>
+            <td class="amount">{{ w.openingBalance | currency: w.currencyCode : 'symbol' : '1.2-2' }}</td>
+            <td class="amount" [class.negative]="w.balance < 0">{{ w.balance | currency: w.currencyCode : 'symbol' : '1.2-2' }}</td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-secondary btn-sm" [routerLink]="['/transactions']">Transactions</a>
+                <a class="btn btn-secondary btn-sm" [routerLink]="[w.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn-danger btn-sm" (click)="remove(w)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">{{ store.loading() ? 'Loading…' : 'No wallets yet. Add one to start recording transactions.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

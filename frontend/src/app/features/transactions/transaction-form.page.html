@@ -1,0 +1,103 @@
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ isEdit() ? 'Edit transaction' : 'New transaction' }}</div>
+    <div class="page-subtitle">The wallet balance updates when you save.</div>
+  </div>
+  <a class="btn btn-secondary" routerLink="/transactions">Back</a>
+</div>
+
+@if (loaded()) {
+  @if (wallets.wallets().length === 0) {
+    <div class="card empty">
+      You need a wallet first. <a routerLink="/wallets/new">Create a wallet</a>
+    </div>
+  } @else {
+    <form (submit)="save($event)" novalidate>
+      <div class="card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input id="title" type="text" [formField]="transactionForm.title" />
+            @if (transactionForm.title().touched() && transactionForm.title().invalid()) {
+              <small class="error-message">{{ transactionForm.title().errors()[0].message }}</small>
+            }
+          </div>
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input id="date" type="date" [formField]="transactionForm.date" />
+            @if (transactionForm.date().touched() && transactionForm.date().invalid()) {
+              <small class="error-message">{{ transactionForm.date().errors()[0].message }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" [formField]="transactionForm.type">
+              <option value="Expense">Expense</option>
+              <option value="Income">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" step="0.01" [formField]="transactionForm.amount" />
+            @if (transactionForm.amount().touched() && transactionForm.amount().invalid()) {
+              <small class="error-message">{{ transactionForm.amount().errors()[0].message }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="wallet">Wallet</label>
+            <select id="wallet" [formField]="transactionForm.walletId">
+              <option value="">Choose…</option>
+              @for (w of wallets.wallets(); track w.id) {
+                <option [value]="w.id">{{ w.name }} ({{ w.currencyCode }})</option>
+              }
+            </select>
+            @if (transactionForm.walletId().touched() && transactionForm.walletId().invalid()) {
+              <small class="error-message">{{ transactionForm.walletId().errors()[0].message }}</small>
+            }
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" [formField]="transactionForm.categoryId">
+              <option value="">Choose…</option>
+              @for (c of categoryOptions(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+            @if (transactionForm.categoryId().touched() && transactionForm.categoryId().invalid()) {
+              <small class="error-message">{{ transactionForm.categoryId().errors()[0].message }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nif">NIF (optional)</label>
+            <input id="nif" type="text" inputmode="numeric" [formField]="transactionForm.nif" />
+            @if (transactionForm.nif().touched() && transactionForm.nif().invalid()) {
+              <small class="error-message">{{ transactionForm.nif().errors()[0].message }}</small>
+            }
+          </div>
+          <div class="form-group">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" rows="2" [formField]="transactionForm.notes"></textarea>
+            @if (transactionForm.notes().touched() && transactionForm.notes().invalid()) {
+              <small class="error-message">{{ transactionForm.notes().errors()[0].message }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary" [disabled]="transactionForm().submitting()">
+            {{ isEdit() ? 'Save changes' : 'Add transaction' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+}
