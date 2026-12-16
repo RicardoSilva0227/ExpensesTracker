@@ -33,6 +33,8 @@ export class TransactionsStore {
   readonly total = signal(0);
   readonly loading = signal(false);
 
+  private pageSizeChosen = false;
+
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
 
   async load(): Promise<void> {
@@ -53,6 +55,13 @@ export class TransactionsStore {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Uses the settings' page size the first time the list opens. */
+  useDefaultPageSize(size: number): void {
+    if (this.pageSizeChosen) return;
+    this.pageSize.set(size);
+    this.pageSizeChosen = true;
   }
 
   setFilters(changes: Partial<TransactionFilters>): Promise<void> {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormField, form, maxLength, pattern, required, submit } from '@angular/forms/signals';
+import { SettingsStore } from '../settings/settings.store';
 import { WalletsStore } from './wallets.store';
 
 interface WalletFormModel {
@@ -8,9 +9,6 @@ interface WalletFormModel {
   currencyCode: string;
   openingBalance: number | null;
 }
-
-/** Currencies seeded in the API. A free 3-letter code is also accepted. */
-const CURRENCIES = ['EUR', 'USD', 'JPY'] as const;
 
 @Component({
   selector: 'app-wallet-form-page',
@@ -25,7 +23,7 @@ export class WalletFormPage implements OnInit {
   readonly id = input<string>();
   protected readonly isEdit = computed(() => !!this.id());
   protected readonly loaded = signal(false);
-  protected readonly currencies = CURRENCIES;
+  protected readonly settings = inject(SettingsStore);
 
   protected readonly model = signal<WalletFormModel>({ name: '', currencyCode: 'EUR', openingBalance: 0 });
 
@@ -37,6 +35,7 @@ export class WalletFormPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    await this.settings.ensureLoaded();
     const id = this.id();
     if (id) {
       await this.store.load();
@@ -44,6 +43,8 @@ export class WalletFormPage implements OnInit {
       if (wallet) {
         this.model.set({ name: wallet.name, currencyCode: wallet.currencyCode, openingBalance: wallet.openingBalance });
       }
+    } else {
+      this.model.update((m) => ({ ...m, currencyCode: this.settings.defaultCurrencyCode() }));
     }
     this.loaded.set(true);
   }

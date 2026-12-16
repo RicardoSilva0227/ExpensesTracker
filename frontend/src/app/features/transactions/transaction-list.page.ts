@@ -3,6 +3,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TransactionResponse, TransactionType } from '../../api/models';
 import { CategoriesStore } from '../categories/categories.store';
+import { SettingsStore } from '../settings/settings.store';
 import { WalletsStore } from '../wallets/wallets.store';
 import { TransactionsStore } from './transactions.store';
 
@@ -25,8 +26,11 @@ export class TransactionListPage implements OnInit {
   protected readonly store = inject(TransactionsStore);
   protected readonly wallets = inject(WalletsStore);
   protected readonly categories = inject(CategoriesStore);
+  private readonly settings = inject(SettingsStore);
 
   async ngOnInit(): Promise<void> {
+    await this.settings.ensureLoaded();
+    this.store.useDefaultPageSize(this.settings.defaultPageSize());
     await Promise.all([this.store.load(), this.wallets.load(), this.categories.ensureLoaded()]);
   }
 

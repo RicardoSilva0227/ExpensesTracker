@@ -1,0 +1,45 @@
+<div class="page-header">
+  <div>
+    <div class="page-title">Categories</div>
+    <div class="page-subtitle">{{ store.categories().length }} categories</div>
+  </div>
+  <a class="btn btn-primary" routerLink="new">+ Add</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Name</th>
+          <th>Kind</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of store.categories(); track c.id) {
+          <tr>
+            <td>
+              @if (c.icon) {
+                {{ c.icon }}
+              } @else {
+                <span class="swatch" [style.background]="c.color ?? 'transparent'"></span>
+              }
+            </td>
+            <td>{{ c.name }}</td>
+            <td><span class="badge" [class]="badge(c.kind)">{{ c.kind }}</span></td>
+            <td>
+              <div class="actions">
+                <a class="btn btn-secondary btn-sm" [routerLink]="[c.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn-danger btn-sm" (click)="remove(c)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="empty">No categories yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

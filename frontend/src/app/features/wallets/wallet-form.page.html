@@ -22,8 +22,8 @@
         <div class="form-group">
           <label for="currency">Currency</label>
           <select id="currency" [formField]="walletForm.currencyCode">
-            @for (c of currencies; track c) {
-              <option [value]="c">{{ c }}</option>
+            @for (c of settings.currencies(); track c.code) {
+              <option [value]="c.code">{{ c.code }} — {{ c.name }}</option>
             }
           </select>
           @if (walletForm.currencyCode().touched() && walletForm.currencyCode().invalid()) {
