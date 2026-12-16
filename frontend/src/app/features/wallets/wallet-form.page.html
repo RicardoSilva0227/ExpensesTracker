@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ isEdit() ? 'Edit wallet' : 'New wallet' }}</div>
+    <div class="page-subtitle">
+      {{ isEdit() ? 'The balance only changes through transactions.' : 'The balance starts at the opening balance.' }}
+    </div>
+  </div>
+  <a class="btn btn-secondary" routerLink="/wallets">Back</a>
+</div>
+
+@if (loaded()) {
+  <form (submit)="save($event)" novalidate>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input id="name" type="text" [formField]="walletForm.name" />
+          @if (walletForm.name().touched() && walletForm.name().invalid()) {
+            <small class="error-message">{{ walletForm.name().errors()[0].message }}</small>
+          }
+        </div>
+        <div class="form-group">
+          <label for="currency">Currency</label>
+          <select id="currency" [formField]="walletForm.currencyCode">
+            @for (c of currencies; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+          @if (walletForm.currencyCode().touched() && walletForm.currencyCode().invalid()) {
+            <small class="error-message">{{ walletForm.currencyCode().errors()[0].message }}</small>
+          }
+        </div>
+      </div>
+
+      @if (!isEdit()) {
+        <div class="form-row">
+          <div class="form-group">
+            <label for="opening">Opening balance</label>
+            <input id="opening" type="number" step="0.01" [formField]="walletForm.openingBalance" />
+          </div>
+        </div>
+      }
+
+      <div class="button-group">
+        <button type="submit" class="btn btn-primary" [disabled]="walletForm().submitting()">
+          {{ isEdit() ? 'Save changes' : 'Create wallet' }}
+        </button>
+      </div>
+    </div>
+  </form>
+}
