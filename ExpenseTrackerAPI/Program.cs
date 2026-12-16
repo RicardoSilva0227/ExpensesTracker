@@ -35,6 +35,11 @@ builder.Services.AddSwaggerGen(o =>
 {
     o.SupportNonNullableReferenceTypes();
     o.NonNullableReferenceTypesAsRequired();
+    // Stable operation ids (e.g. TransactionsList) give readable names in the generated Angular client.
+    o.CustomOperationIds(api => api.ActionDescriptor.RouteValues.TryGetValue("controller", out var controller)
+        && api.ActionDescriptor.RouteValues.TryGetValue("action", out var action)
+            ? $"{controller}{action}"
+            : null);
 });
 
 builder.Services.AddCors(options =>

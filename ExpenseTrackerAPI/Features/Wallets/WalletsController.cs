@@ -5,6 +5,7 @@ namespace ExpenseTrackerAPI.Features.Wallets;
 [ApiController]
 [Route("api/wallets")]
 [Produces("application/json")]
+[Consumes("application/json")]
 public sealed class WalletsController(WalletHandlers handlers) : ControllerBase
 {
     [HttpGet]

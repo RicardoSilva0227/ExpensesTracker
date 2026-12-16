@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using ExpenseTrackerAPI.Domain;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseTrackerAPI.Features.Transactions;
 
@@ -52,19 +53,28 @@ public sealed record TransactionResponse(
 public sealed record TransactionQuery
 {
     /// <summary>Inclusive start day (UTC).</summary>
+    [FromQuery(Name = "from")]
     public DateTime? From { get; init; }
 
     /// <summary>Inclusive end day (UTC): the whole day is included.</summary>
+    [FromQuery(Name = "to")]
     public DateTime? To { get; init; }
 
+    [FromQuery(Name = "walletId")]
     public int? WalletId { get; init; }
+
+    [FromQuery(Name = "categoryId")]
     public int? CategoryId { get; init; }
+
+    [FromQuery(Name = "type")]
     public TransactionType? Type { get; init; }
 
     [Range(1, int.MaxValue)]
+    [FromQuery(Name = "page")]
     public int Page { get; init; } = 1;
 
     [Range(1, 100)]
+    [FromQuery(Name = "pageSize")]
     public int PageSize { get; init; } = 20;
 }
 

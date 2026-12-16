@@ -6,6 +6,7 @@ namespace ExpenseTrackerAPI.Features.Transactions;
 [ApiController]
 [Route("api/transactions")]
 [Produces("application/json")]
+[Consumes("application/json")]
 public sealed class TransactionsController(TransactionHandlers handlers) : ControllerBase
 {
     /// <summary>Lists transactions, newest first.</summary>
