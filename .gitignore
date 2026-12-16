@@ -365,3 +365,6 @@ ExpenseTrackerAPI/appsettings.json
 # ExpenseTrackerAPI/Migrations
 /ExpenseTrackerAPI/appsettings.Development.json
 ExpenseTrackerAPI/Properties/ServiceDependencies/ExpenseTrackerWebApp - Web Deploy/profile.arm.json
+
+# Angular build output
+frontend/dist/
