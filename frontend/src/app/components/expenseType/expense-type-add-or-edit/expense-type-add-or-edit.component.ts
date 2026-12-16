@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule  } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { ApiService } from '../../../services/api.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
@@ -8,7 +8,7 @@ import {MatSelectModule} from '@angular/material/select';
 
 @Component({
   selector: 'app-expense-type-add-or-edit',
-  imports: [CommonModule, ReactiveFormsModule, MatSelectModule],
+  imports: [ReactiveFormsModule, MatSelectModule],
   templateUrl: './expense-type-add-or-edit.component.html',
   styleUrl: './expense-type-add-or-edit.component.css'
 })
